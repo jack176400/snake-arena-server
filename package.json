@@ -1,0 +1,12 @@
+{
+  "name": "snake-arena-server",
+  "version": "1.0.0",
+  "description": "贪吃蛇竞技场联机中转服务器",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

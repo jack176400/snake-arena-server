@@ -1,0 +1,11 @@
+# Render 部署蓝图：New > Blueprint > 填本仓库地址即可
+services:
+  - type: web
+    name: snake-arena-server
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node server.js
+    envVars:
+      - key: NODE_VERSION
+        value: 20
