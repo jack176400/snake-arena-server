@@ -7,6 +7,16 @@ const path = require('path');
 
 const PORT = process.env.PORT || 8080;
 const HTML_FILE = path.join(__dirname, '贪吃蛇竞技场.html');
+// 仓库不带 HTML 时，启动时从线上链接拉取并缓存（同源托管，联机地址自动填本服务器）
+const REMOTE_HTML = 'https://4mnf7cr7782yp.doubao.link/app/app_17ku9wwnvcm';
+let htmlCache = null;
+async function getHtml() {
+  if (fs.existsSync(HTML_FILE)) return fs.readFileSync(HTML_FILE);
+  if (htmlCache) return htmlCache;
+  const res = await fetch(REMOTE_HTML);
+  htmlCache = Buffer.from(await res.arrayBuffer());
+  return htmlCache;
+}
 
 // code -> { host: res|null, guests: Set<res> }
 const rooms = new Map();
@@ -35,10 +45,11 @@ const server = http.createServer((req, res) => {
 
   // ---- 静态页面 ----
   if (req.method === 'GET' && (url.pathname === '/' || url.pathname === '/index.html')) {
-    fs.readFile(HTML_FILE, (err, buf) => {
-      if (err) { res.writeHead(500); return res.end('HTML 缺失：' + HTML_FILE); }
+    getHtml().then(buf => {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
       res.end(buf);
+    }).catch(err => {
+      res.writeHead(500); res.end('页面加载失败：' + err.message);
     });
     return;
   }
